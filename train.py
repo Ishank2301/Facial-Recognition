@@ -8,9 +8,9 @@ Usage
     python train.py --epochs 40 --batch-size 64 --lr 1e-3
 
 What this script does, in order:
-1. Builds train/val/test tf.data pipelines (deepfer.dataset) with augmentation on the train split only.
+1. Builds train/val/test tf.data pipelines (`facekit.dataset`) with augmentation on the train split only.
 2. Computes balanced class weights from the actual on-disk file counts (FER-2013's 'disgust' class has ~6% as many images as 'happy').
-3. Builds deepfer.models.cnn_scratch and compiles it with Adam + a LR schedule.
+3. Builds `facekit.models.cnn_scratch` and compiles it with Adam + a LR schedule.
 4. Trains with:
     - ModelCheckpoint: saves the best epoch by val_accuracy
     - EarlyStopping: stops if val_loss stalls (restores best weights)

@@ -1,4 +1,4 @@
-const CLASSES = window.__DEEPFER_CLASSES__ || [];
+const CLASSES = window.__FACEKIT_CLASSES__ || [];
 
 const EMOJI = {
 

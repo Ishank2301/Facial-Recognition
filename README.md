@@ -316,7 +316,7 @@ pytest tests/
  
 ## Configuration
  
-All paths, class definitions, and hyperparameters are centralized in `deepfer/config.py` — every script imports from this single module, so class ordering and image sizes cannot silently drift between training, evaluation, and inference.
+All paths, class definitions, and hyperparameters are centralized in `facekit/config.py` — every script imports from this single module, so class ordering and image sizes cannot silently drift between training, evaluation, and inference.
  
 | Setting | Value |
 |---|---|
