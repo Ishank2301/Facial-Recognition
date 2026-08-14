@@ -1,6 +1,6 @@
 <div align="center">
 
-# FaceKit
+# FaceKit:
 
 Facial emotion recognition on FER-2013 using a from-scratch CNN and a fine-tuned MobileNetV2 transfer-learning model, with real-time inference, a web application, and post-training quantization for deployment.
 
