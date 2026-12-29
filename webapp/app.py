@@ -33,6 +33,7 @@ from facekit import config  # noqa: E402
 from realtime_webcam import FACE_CASCADE_PATH, EmotionClassifier  # noqa: E402
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
 
 CLASSIFIER: EmotionClassifier = None
 
@@ -41,9 +42,12 @@ FACE_CASCADE = cv2.CascadeClassifier(FACE_CASCADE_PATH)
 
 def decode_image_from_bytes(raw_bytes: bytes):
 
-    arr = np.frombuffer(raw_bytes, dtype=np.uint8)
-
-    return cv2.imdecode(arr, cv2.IMREAD_COLOR)
+    if not raw_bytes:
+        return None
+    try:
+        return cv2.imdecode(np.frombuffer(raw_bytes, dtype=np.uint8), cv2.IMREAD_COLOR)
+    except cv2.error:
+        return None
 
 
 def run_detection(frame_bgr):
@@ -101,6 +105,9 @@ def predict():
 
         return jsonify({"error": "could not decode image"}), 400
 
+    if CLASSIFIER is None:
+        return jsonify({"error": "model unavailable"}), 503
+
     t0 = time.time()
 
     results = run_detection(frame)
@@ -115,7 +122,9 @@ def predict_frame():
 
     data = request.get_json(silent=True) or {}
 
-    data_url = data.get("image", "")
+    if not isinstance(data, dict) or not isinstance(data.get("image"), str):
+        return jsonify({"error": "provide a base64 image string"}), 400
+    data_url = data["image"]
 
     if "," in data_url:
 
@@ -123,7 +132,7 @@ def predict_frame():
 
     try:
 
-        raw = base64.b64decode(data_url)
+        raw = base64.b64decode(data_url, validate=True)
 
     except Exception:
 
@@ -134,6 +143,9 @@ def predict_frame():
     if frame is None:
 
         return jsonify({"error": "could not decode frame"}), 400
+
+    if CLASSIFIER is None:
+        return jsonify({"error": "model unavailable"}), 503
 
     t0 = time.time()
 
@@ -147,7 +159,9 @@ def predict_frame():
 @app.route("/healthz")
 def healthz():
 
-    return jsonify({"status": "ok", "model": CLASSIFIER.kind if CLASSIFIER else None})
+    if CLASSIFIER is None:
+        return jsonify({"status": "unavailable"}), 503
+    return jsonify({"status": "ok", "model": CLASSIFIER.kind})
 
 
 def main():

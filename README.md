@@ -2,6 +2,9 @@
 
 # FaceKit:
 
+The Flask app requires a local TensorFlow checkpoint. Install `python -m pip install -r requirements.txt`, then run `python webapp/app.py` with a trained model in `saved_models/`. No environment variables are required. The readiness endpoint `/healthz` returns 503 until the classifier is loaded. Keep images local. Requests are limited to 8 MiB.
+
+
 Facial emotion recognition on FER-2013 using a from-scratch CNN and a fine-tuned MobileNetV2 transfer-learning model, with real-time inference, a web application, and post-training quantization for deployment.
 
 ![Python](https://img.shields.io/badge/python-3.12-blue)
