@@ -1,6 +1,12 @@
 <div align="center">
 
-# FaceKit:
+# FaceKit
+
+**[Live Demo](https://ishank2301.github.io/Facial-Recognition/)**
+
+Compare held-out FER-2013 results for the scratch CNN and fine-tuned MobileNetV2. Select precision, recall or F1 and sort by class size or score change. The static JavaScript demo contains only aggregate evaluation metrics, with no images, weights or live face processing.
+
+To refresh the dashboard from `outputs/metrics/*test_metrics.json`, run `python build_demo.py` and then `python -m http.server 8000 --directory demo`. Open `http://localhost:8000`. The demo uses the Python standard library for preparation and needs no environment variables.
 
 The Flask app requires a local TensorFlow checkpoint. Install `python -m pip install -r requirements.txt`, then run `python webapp/app.py` with a trained model in `saved_models/`. No environment variables are required. The readiness endpoint `/healthz` returns 503 until the classifier is loaded. Keep images local. Requests are limited to 8 MiB.
 
