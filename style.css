@@ -1,0 +1,37 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f6;color:#132e3f;font:16px/1.5 system-ui,sans-serif}
+main{max-width:940px;padding:1.5rem clamp(1rem,4vw,3rem) 3rem;margin:auto}
+header,.controls,.summary,article span,.row,.bar{display:flex;align-items:center}
+header{justify-content:space-between;padding-bottom:1rem;border-bottom:1px solid #b9cbd2}
+header b{font-size:1.3rem}header span{font:600 .76rem monospace;letter-spacing:.075em;color:#436377}
+h1{font-size:clamp(2rem,4.6vw,3.3rem);letter-spacing:-.045em;line-height:1.1;margin:1.7rem 0 .8rem}
+p,footer{color:#466074;margin:.6rem 0 1.2rem}
+.summary{gap:.8rem;align-items:stretch;margin-bottom:1rem}
+article,.panel{padding:1.35rem;background:white;border:1px solid #d9e2e7;border-radius:16px}
+article{flex:1;color:#466074;font-size:.85rem;min-width:0}
+article strong{font-size:clamp(1.5rem,4vw,2.3rem);color:#142f41;letter-spacing:-.035em;display:block}
+article span{gap:.45rem;color:#142f41;font-weight:650}
+i{display:inline-block;background:#515cba;width:12px;height:12px;border-radius:3px}
+.transfer{background:#007b70}
+.controls{gap:.9rem;flex-wrap:wrap}
+h2{margin:0 auto 0 0;font-size:1.25rem}
+label,select,footer,#description{font-size:.875rem}
+select{border:1px solid #b7c9d4;border-radius:7px;background:#fff;color:#132e3f;padding:.5rem;margin-left:.2rem}
+.row{border-top:1px solid #e0e6eb;gap:1rem;padding:.8rem 0}
+.name{width:19%;text-transform:capitalize}
+small{display:block;color:#526877;text-transform:none}
+.bars{flex:1;min-width:0}
+.bar{font-size:.84rem;gap:.65rem;font-variant-numeric:tabular-nums}
+.bar span{flex:1;height:10px;border-radius:3px;background:#edf1f4}
+.bar i{display:block;height:100%}
+.bar b{width:4.2em;text-align:right}
+.delta{width:5.5rem;text-align:right;font-weight:650;font-size:.87rem;font-variant-numeric:tabular-nums}
+#finding{background:#e1f4ee;color:#13564d;padding:1rem;border-radius:10px;margin:.7rem 0 0}
+footer{margin-top:1rem}a{color:#31539d}
+@media(max-width:640px){
+ .panel,article{padding:.85rem}.controls{gap:.6rem}h2{width:100%}
+ label{display:grid;flex:1;gap:.2rem}select{margin:0;width:100%;padding:.45rem .2rem}
+ .row{flex-wrap:wrap;gap:.3rem;justify-content:space-between}.bars{flex-basis:100%;order:3}
+ .name{width:auto}small{display:inline;margin-left:.5rem}header span{font-size:.67rem}
+ article span{font-size:.78rem;gap:.35rem}article i{width:9px;height:9px}
+}
