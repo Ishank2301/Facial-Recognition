@@ -2,7 +2,25 @@
 
 # FaceKit
 
-**[Live Demo](https://ishank2301.github.io/Facial-Recognition/)**
+**[Live Demo](https://ishank-facekit.vercel.app/)** | [Health](https://ishank-facekit.vercel.app/api/health) | [Metrics](https://ishank-facekit.vercel.app/api/metrics)
+
+The hosted service runs a fine-tuned MobileNetV2 model using LiteRT dynamic-range quantization. Its SQLite database contains the label order and benchmarks for four exports. The public health check runs a zero tensor through the actual model. Inference requires the deployment owner's key. Use only a permitted portrait with one face centered in a square. The browser sends the 160 × 160 grayscale crop after authorization. Face detection and webcam capture remain available locally.
+
+## Prepare a private deployment
+
+Run the following from the project root, with the trained TFLite exports in `saved_models/`.
+
+```sh
+python inference/prepare.py . ../facekit-release
+```
+
+Deploy only the new release directory to Vercel. Keep the sibling `.key` file private and outside source control. The server checks a digest of its random key before accepting any input. To rotate it, prepare a new release and retire the previous deployment. For local testing, install the release's requirements in a Python 3.12 virtual environment and run `python -m uvicorn main:app` from the release directory.
+
+Inputs are processed in memory without application storage. Use only non-sensitive material you have permission to process. Class scores describe dataset labels and cannot determine how someone feels.
+
+## Offline companion
+
+**[Static demo](https://ishank2301.github.io/Facial-Recognition/)**
 
 Compare held-out FER-2013 results for the scratch CNN and fine-tuned MobileNetV2. Select precision, recall or F1 and sort by class size or score change. The static JavaScript demo contains only aggregate evaluation metrics, with no images, weights or live face processing.
 
