@@ -20,7 +20,7 @@ Inputs are processed in memory without application storage. Use only non-sensiti
 
 ## Offline companion
 
-**[Static demo](https://ishank2301.github.io/Facial-Recognition/)**
+**Local offline edition**
 
 Compare held-out FER-2013 results for the scratch CNN and fine-tuned MobileNetV2. Select precision, recall or F1 and sort by class size or score change. The static JavaScript demo contains only aggregate evaluation metrics, with no images, weights or live face processing.
 
