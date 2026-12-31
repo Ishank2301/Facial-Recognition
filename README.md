@@ -8,7 +8,7 @@ The hosted service runs a fine-tuned MobileNetV2 model using LiteRT dynamic-rang
 
 ## Prepare a private deployment
 
-Run the following from the project root, with the trained TFLite exports in `saved_models/`.
+Run the following from the project root after generating `saved_models/transfer_finetuned_tflite_dynamic_range_int8.tflite` and its matching `outputs/metrics/transfer_finetuned_optimization_results.json`. The checkpoint is absent from a fresh clone. See the training and optimization steps below.
 
 ```sh
 python inference/prepare.py . ../facekit-release
@@ -38,6 +38,15 @@ Facial emotion recognition on FER-2013 using a from-scratch CNN and a fine-tuned
 ![Scratch Model Accuracy](https://img.shields.io/badge/scratch%20model%20accuracy-52.27%25-yellow)
 
 </div>
+
+## Next-stage engineering plan
+
+[Engineering roadmap](ROADMAP.md) · Planned work in delivery order
+
+1. Check model identity and crop preprocessing before inference.
+2. Package a tested owner-only service separately from Flask.
+3. Benchmark model quality and request contention by release.
+4. Offer an aggregate comparison of model exports.
 
 ---
 
@@ -270,8 +279,8 @@ For the transfer model, full int8 gives the largest speedup and size reduction a
 ## Installation
  
 ```bash
-git clone https://github.com/Mohit-1307/Facial-Emotion-Recognition-System.git
-cd Facial-Emotion-Recognition-System
+git clone https://github.com/Ishank2301/Facial-Recognition.git
+cd Facial-Recognition
 python -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
