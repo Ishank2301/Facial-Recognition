@@ -18,6 +18,10 @@ Deploy only the new release directory to Vercel. Keep the sibling `.key` file pr
 
 Inputs are processed in memory without application storage. Use only non-sensitive material you have permission to process. Class scores describe dataset labels and cannot determine how someone feels.
 
+## Validate a release
+
+With the inference dependencies and `httpx` installed, run `python inference/check_release.py ../facekit-release` from this checkout. This checks the digest, label order, 25,600-byte input, grayscale normalization and interpreter failures. The trusted model fingerprint is pinned in `inference/contract.py`. Review a new export against the reference model and class order before updating it.
+
 ## Offline companion
 
 **Local offline edition**

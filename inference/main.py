@@ -4,6 +4,7 @@ from hashlib import sha256
 from hmac import compare_digest
 from pathlib import Path
 import sqlite3
+from contract import INPUT_SHAPE, LABELS, SIZE, preprocess, validate_artifact
 import threading
 
 from ai_edge_litert.interpreter import Interpreter
@@ -16,10 +17,6 @@ ROOT = Path(__file__).resolve().parent
 DB = (ROOT / "report.sqlite").as_uri() + "?mode=ro&immutable=1"
 app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
 lock = threading.Lock()
-model = Interpreter(model_path=str(ROOT / "classifier.tflite"), num_threads=1)
-model.allocate_tensors()
-source = model.get_input_details()[0]
-target = model.get_output_details()[0]
 
 
 def query(sql):
@@ -28,18 +25,34 @@ def query(sql):
         return [dict(row) for row in db.execute(sql)]
 
 
+labels = [r["label"] for r in query("SELECT label FROM classes ORDER BY idx")]
+validate_artifact(ROOT / "classifier.tflite", labels)
+model = Interpreter(model_path=str(ROOT / "classifier.tflite"), num_threads=1)
+model.allocate_tensors()
+source = model.get_input_details()[0]
+target = model.get_output_details()[0]
+if (tuple(source["shape"]) != INPUT_SHAPE or tuple(target["shape"]) != (1, len(LABELS))
+        or source["dtype"] != np.float32 or target["dtype"] != np.float32):
+    raise ValueError("Classifier tensor contract mismatch")
+
+
 def infer(x):
-    with lock:
-        try:
-            model.set_tensor(source["index"], x)
-            model.invoke()
-            scores = model.get_tensor(target["index"])[0]
-        finally:
-            model.set_tensor(source["index"], np.zeros(source["shape"], dtype="float32"))
-    labels = query("SELECT label FROM classes ORDER BY idx")
-    if len(labels) != len(scores) or not np.isfinite(scores).all() or abs(float(scores.sum())-1) > .01:
-        raise HTTPException(503, "Classifier unavailable")
-    return {row["label"]: float(value) for row, value in zip(labels, scores)}
+    if x.shape != INPUT_SHAPE or not np.isfinite(x).all():
+        raise HTTPException(422, "Invalid features")
+    try:
+        with lock:
+            try:
+                model.set_tensor(source["index"], x)
+                model.invoke()
+                scores = model.get_tensor(target["index"])[0]
+            finally:
+                model.set_tensor(source["index"], np.zeros(INPUT_SHAPE, dtype="float32"))
+        if (scores.shape != (len(LABELS),) or not np.isfinite(scores).all()
+                or scores.min() < 0 or scores.max() > 1 or abs(float(scores.sum()) - 1) > .01):
+            raise ValueError("Invalid probabilities")
+    except Exception:
+        raise HTTPException(503, "Classifier unavailable") from None
+    return {label: float(value) for label, value in zip(LABELS, scores)}
 
 
 @app.middleware("http")
@@ -93,16 +106,12 @@ async def predict(request: Request):
     if (request.headers.get("content-type") != "application/octet-stream"
             or request.headers.get("content-length") != str(SIZE)):
         raise HTTPException(422, "Invalid input")
-    payload = await request.body()
+    payload = bytearray()
+    async for chunk in request.stream():
+        if len(payload) + len(chunk) > SIZE:
+            raise HTTPException(422, "Invalid size")
+        payload.extend(chunk)
     if len(payload) != SIZE:
         raise HTTPException(422, "Invalid size")
     x = await run_in_threadpool(preprocess, payload)
     return await run_in_threadpool(infer, x)
-
-
-SIZE = 160 * 160
-
-
-def preprocess(payload):
-    gray = np.frombuffer(payload, dtype=np.uint8).astype("float32").reshape(1, 160, 160, 1)
-    return np.repeat(gray / 127.5 - 1, 3, axis=3)

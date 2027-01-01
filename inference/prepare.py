@@ -1,5 +1,6 @@
 """Create a minimal server directory and a separate owner key outside this checkout."""
 import hashlib
+from contract import LABELS, validate_artifact
 import json
 from pathlib import Path
 import secrets
@@ -15,7 +16,7 @@ key = out.with_suffix(".key")
 if out.is_relative_to(checkout) or key.exists():
     raise ValueError("Use a new destination outside the checkout.")
 out.mkdir(parents=True, exist_ok=False)
-for name in ["main.py", "index.html", "vercel.json", "requirements.txt", ".python-version"]:
+for name in ["main.py", "contract.py", "index.html", "vercel.json", "requirements.txt", ".python-version"]:
     shutil.copyfile(src / name, out / name)
 token = secrets.token_urlsafe(36)
 db = sqlite3.connect(out / "report.sqlite")
@@ -28,7 +29,8 @@ data = json.loads(report.read_text())
 if model.stat().st_size != data["results"]["tflite_dynamic_range_int8"]["size_bytes"]:
     raise ValueError("Model and benchmark sizes differ")
 shutil.copyfile(model, out / "classifier.tflite")
-labels = "angry disgust fear happy neutral sad surprise".split()
+labels = LABELS
+validate_artifact(out / "classifier.tflite", labels)
 db.execute("CREATE TABLE metrics(id TEXT PRIMARY KEY, accuracy REAL, samples INTEGER, bytes INTEGER)")
 for name, result in data["results"].items():
     db.execute("INSERT INTO metrics VALUES (?, ?, ?, ?)",

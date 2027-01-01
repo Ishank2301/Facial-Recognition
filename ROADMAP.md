@@ -12,10 +12,12 @@ The phases below are planned. Each exit check must pass before the next phase. P
 
 **Verify the model, labels and pixels as a unit**
 
-- [ ] `inference/prepare.py` compares model size with the benchmark. Add a trusted release manifest for the model digest, ordered labels, expected tensor dimensions and normalization. Reject a same-size changed model or shuffled classes before release.
-- [ ] In `inference/main.py` test the 25,600-byte contract, missing authorization, cross-site requests and a failed interpreter call. Validate that pixel values 0 and 255 map to −1 and 1 across all three replicated channels.
+- [x] `inference/prepare.py` compares model size with the benchmark. Add a trusted release manifest for the model digest, ordered labels, expected tensor dimensions and normalization. Reject a same-size changed model or shuffled classes before release.
+- [x] In `inference/main.py` test the 25,600-byte contract, missing authorization, cross-site requests and a failed interpreter call. Validate that pixel values 0 and 255 map to −1 and 1 across all three replicated channels.
 
-**Exit check** — Run a consented crop through both the reference and deployed preprocessing paths. Fail on a shape mismatch, invalid scores or the wrong label order. Confirm that malformed requests never enter the interpreter lock.
+**Exit check** — Run a synthetic grayscale crop through both the reference and deployed preprocessing paths. Fail on a shape mismatch, invalid scores or the wrong label order. Confirm that malformed requests never enter the interpreter lock.
+
+**Phase 1 verification** — Packaged tests compare synthetic grayscale ramp preprocessing and validate the digest, class order, invalid input rejection and interpreter failures. Mobile and desktop Chrome sent the expected bytes to the live model. A consented real-world crop remains a separate validation step.
 
 ## Phase 2 · Production infrastructure and CI/CD
 

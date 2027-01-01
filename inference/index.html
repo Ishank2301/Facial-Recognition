@@ -59,10 +59,12 @@ el('submit').onclick=async()=>{
   const headers={Authorization:'Bearer '+el('key').value.trim(),'Content-Type':'application/octet-stream'}
   display.textContent='Verifying access…'
   const access=await fetch('/api/access',{method:'POST',headers})
+  if(access.status>=500)throw Error('Classifier unavailable. Please retry in a moment.')
   if(!access.ok)throw Error('Access denied. Check the owner key.')
   display.textContent='Computing scores…'
   const body=await prepare(file)
   const res=await fetch('/api/predict',{method:'POST',headers,body})
+  if(res.status>=500)throw Error('Classifier unavailable. Please retry in a moment.')
   if(!res.ok)throw Error('Inference failed. Check the input and retry.')
   const scores=Object.entries(await res.json()).sort((a,b)=>b[1]-a[1])
   display.textContent='Highest score · '+scores[0][0]
