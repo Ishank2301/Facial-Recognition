@@ -23,10 +23,12 @@ The phases below are planned. Each exit check must pass before the next phase. P
 
 **Build isolated inference releases**
 
-- [ ] Create a multi-stage Python 3.12 Dockerfile with a wheel builder for `inference/requirements.txt`. Mount a prepared private release into Docker Compose for tests. Keep raw crops, training outputs and the sibling owner-key file outside build context and public artifacts.
-- [ ] In GitHub Actions lint `inference/`, run the existing `tests/test_pipeline.py` and `tests/test_web.py` in their training environment, then test the release contract in a separate protected job. Supply each environment with its own owner credential.
+- [x] Create a multi-stage Python 3.12 Dockerfile with a wheel builder for `inference/requirements.txt`. Mount a prepared private release into Docker Compose for tests. Keep raw crops, training outputs and the sibling owner-key file outside build context and public artifacts.
+- [x] In GitHub Actions lint `inference/`, run the existing `tests/test_pipeline.py` and `tests/test_web.py` in their training environment, then test the release contract in a separate protected job. Supply each environment with its own owner credential.
 
 **Exit check** — Probe `/api/health` and `/api/metrics` on Vercel preview. Verify authenticated prediction with an approved fixture and rejection of an anonymous request. Restore the prior trusted bundle on failure, checking that its key has not been revoked.
+
+**Phase 2 delivery** — See [container release](README.md#container-release) for reproducible checks, deployment gates and rollback.
 
 ## Phase 3 · Observability and benchmarking
 
